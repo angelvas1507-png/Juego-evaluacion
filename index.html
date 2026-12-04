@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador SST – Nexo Digital S.A.S.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f1b2d%27/%3E%3Cpath d=%27M12 42a20 20 0 0140 0z%27 fill=%27%23ffc400%27/%3E%3C/svg%3E">
+<style>
+:root{--fondo:#0f1b2d;--panel:#1b2c45;--amarillo:#ffc400;--texto:#f4f7fb;--ok:#2ecc71;--mal:#ff5d5d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:18px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:16px}
+.pantalla{display:none}.pantalla.activa{display:block}
+#inicio,#cierre{text-align:center;padding-top:24px}
+h1{font-size:1.8rem;margin:.3em 0}h2{font-size:1.2rem}
+.logo{font-size:4rem}.empresa{color:var(--amarillo);font-weight:700;margin:0 0 .8em}
+.reglas{list-style:none;text-align:left;background:var(--panel);border-radius:14px;padding:12px 18px}
+.reglas li{padding:4px 0}
+.pie{font-size:.8rem;opacity:.7;margin-top:24px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grande{background:var(--amarillo);color:#111;font-weight:700;padding:16px 32px;min-height:56px;font-size:1.15rem;margin-top:12px}
+.hud{display:flex;gap:8px;justify-content:space-between;align-items:center;background:var(--panel);padding:10px 14px;border-radius:14px}
+.mini{background:none;font-size:1.3rem;min-width:44px;min-height:44px}
+.barra{height:8px;background:var(--panel);border-radius:8px;margin:8px 0;overflow:hidden}
+#barraTiempo{height:100%;width:100%;background:var(--amarillo);transition:width 1s linear}
+.icono{font-size:4rem;text-align:center}
+.escenario{font-weight:700;margin:0;text-align:center}
+.clasif{color:var(--amarillo);font-size:.85rem;text-align:center;margin:2px 0 10px}
+.situacion{background:var(--panel);padding:14px;border-radius:14px;border-left:6px solid var(--amarillo)}
+.opciones{display:grid;gap:10px;margin-top:12px}
+.opciones button{background:#26405f;padding:16px;text-align:left;min-height:64px;border:2px solid transparent}
+.opciones button:hover{border-color:var(--amarillo)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.abierto{display:flex}
+.caja{background:var(--panel);border-radius:18px;padding:20px;max-width:520px;width:100%;text-align:center;border:4px solid var(--ok)}
+.caja.error{border-color:var(--mal);animation:tiembla .4s}
+.caja.ok{animation:pulso .4s}
+.correcta{font-size:.95rem;background:#0f1b2d;padding:10px;border-radius:10px}
+.resultado{background:var(--panel);border-radius:14px;padding:12px}
+.grande-num{font-size:3.5rem;font-weight:800;margin:0;color:var(--amarillo)}
+.resumen{text-align:left;list-style:none;padding:0}
+.resumen li{background:var(--panel);margin:6px 0;padding:10px 12px;border-radius:10px;border-left:6px solid var(--ok)}
+.resumen li.fallo{border-left-color:var(--mal)}
+@keyframes tiembla{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulso{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="inicio" class="pantalla activa">
+    <div class="logo">🦺</div>
+    <h1>Simulador de Decisiones SST</h1>
+    <p class="empresa">Nexo Digital S.A.S.</p>
+    <p>Objetivo: aprende a elegir el control más eficaz para prevenir accidentes y enfermedades laborales (ATEL).</p>
+    <ul class="reglas">
+      <li>🎯 10 situaciones, elige 1 de 3 acciones</li>
+      <li>⏱️ Tienes 75 segundos por situación</li>
+      <li>❤️ 3 vidas · ✅ +100 puntos por decisión segura</li>
+    </ul>
+    <button id="btnJugar" class="grande">▶ Jugar</button>
+    <p class="pie">Aprendiz: Angel Samuel Vasquez · ADSO · SENA</p>
+  </section>
+
+  <section id="juego" class="pantalla">
+    <div class="hud" aria-live="polite">
+      <span>❤️ <b id="hVidas">3</b></span>
+      <span>⭐ <b id="hPuntos">0</b></span>
+      <span>⏱️ <b id="hTiempo">75</b></span>
+      <span>📍 <b id="hNivel">1</b>/10</span>
+      <button id="btnSonido" class="mini" aria-label="Sonido">🔊</button>
+    </div>
+    <div class="barra"><div id="barraTiempo"></div></div>
+    <div id="icono" class="icono"></div>
+    <p id="escenario" class="escenario"></p>
+    <p id="clasif" class="clasif"></p>
+    <p id="situacion" class="situacion"></p>
+    <div id="opciones" class="opciones"></div>
+  </section>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true">
+    <div class="caja">
+      <div id="mIcono" class="icono"></div>
+      <h2 id="mTitulo"></h2>
+      <p id="mTexto"></p>
+      <p id="mCorrecta" class="correcta"></p>
+      <button id="btnSiguiente" class="grande">Continuar</button>
+    </div>
+  </div>
+
+  <section id="cierre" class="pantalla">
+    <h1 id="cTitulo"></h1>
+    <div class="resultado">
+      <p class="grande-num"><span id="cPct"></span>%</p>
+      <p>de efectividad SST</p>
+      <p>Puntaje final: <b id="cPuntos"></b></p>
+    </div>
+    <h2>Peligros que repasaste</h2>
+    <ul id="cResumen" class="resumen"></ul>
+    <button id="btnOtra" class="grande">↻ Jugar de nuevo</button>
+  </section>
+</main>
+<script>
+const RETOS_SST = [
+ {
+  "id": 1,
+  "icono": "🔌",
+  "escenario": "Sala de desarrollo",
+  "clasificacion_gtc45": "Condiciones de seguridad - Riesgo eléctrico",
+  "peligro": "Multitoma sobrecargada y cables sueltos",
+  "situacion": "Una multitoma sobrecargada está junto a cables sueltos en el pasillo de evacuación.",
+  "opciones": [
+   {
+    "texto": "Cubrir los cables con cinta adhesiva",
+    "correcta": false,
+    "feedback": "Control insuficiente: persiste la sobrecarga y la caída al mismo nivel."
+   },
+   {
+    "texto": "Instalar canaleta certificada y redistribuir la carga en un circuito regulado",
+    "correcta": true,
+    "feedback": "Correcto: control de ingeniería que previene choque eléctrico y tropiezos."
+   },
+   {
+    "texto": "Pedir al equipo que tenga cuidado al pasar",
+    "correcta": false,
+    "feedback": "Control administrativo débil: no elimina el riesgo de incendio ni de caída."
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "icono": "🪑",
+  "escenario": "Puesto del desarrollador",
+  "clasificacion_gtc45": "Biomecánico - Postura prolongada",
+  "peligro": "Postura y movimiento repetitivo en el puesto",
+  "situacion": "Un desarrollador trabaja 8 horas con el portátil sobre la mesa, el cuello flexionado y las muñecas dobladas.",
+  "opciones": [
+   {
+    "texto": "Dar un monitor externo, soporte y teclado con mouse ergonómico",
+    "correcta": true,
+    "feedback": "Correcto: control de ingeniería que previene trastornos de cuello y túnel del carpo."
+   },
+   {
+    "texto": "Aguantar hasta el fin de semana para descansar",
+    "correcta": false,
+    "feedback": "Error: no controla nada y puede causar una enfermedad laboral osteomuscular."
+   },
+   {
+    "texto": "Comprar una muñequera y seguir igual",
+    "correcta": false,
+    "feedback": "Control insuficiente: el EPP no corrige la postura ni elimina la causa."
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "icono": "🔥",
+  "escenario": "Sala de servidores",
+  "clasificacion_gtc45": "Condiciones de seguridad - Incendio y emergencias",
+  "peligro": "Humo en la sala de servidores",
+  "situacion": "El técnico de TI ve humo saliendo de un rack. Según el protocolo BPMN, ¿qué hace primero?",
+  "opciones": [
+   {
+    "texto": "Dar la alarma y avisar al brigadista",
+    "correcta": true,
+    "feedback": "Correcto: activa el protocolo BPMN para evitar quemaduras y evacuar a tiempo."
+   },
+   {
+    "texto": "Echar agua al rack con un balde",
+    "correcta": false,
+    "feedback": "Peligroso: agua sobre equipos energizados causa electrocución y propaga el fuego."
+   },
+   {
+    "texto": "Seguir trabajando hasta guardar los archivos",
+    "correcta": false,
+    "feedback": "Error grave: retrasar la alarma puede causar intoxicación por humo."
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "icono": "🧠",
+  "escenario": "Área de QA",
+  "clasificacion_gtc45": "Psicosocial - Carga mental y jornada",
+  "peligro": "Sobrecarga mental en el cierre del proyecto",
+  "situacion": "Los analistas QA llevan semanas con jornadas extra para entregar un sprint, con estrés y poco descanso.",
+  "opciones": [
+   {
+    "texto": "Pedir resistencia y terminar a toda costa",
+    "correcta": false,
+    "feedback": "Error: presión sin control puede causar estrés laboral y errores."
+   },
+   {
+    "texto": "Redistribuir tareas, ajustar el cronograma y garantizar descansos",
+    "correcta": true,
+    "feedback": "Correcto: control administrativo que previene estrés y fatiga mental."
+   },
+   {
+    "texto": "Dar café y música para animar al equipo",
+    "correcta": false,
+    "feedback": "Control insuficiente: no reduce la carga ni el riesgo psicosocial."
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "icono": "💡",
+  "escenario": "Estudio UX/UI",
+  "clasificacion_gtc45": "Físico - Iluminación",
+  "peligro": "Reflejos y fatiga visual",
+  "situacion": "Una diseñadora UX/UI tiene reflejos de la ventana en la pantalla y dolor de ojos al finalizar el día.",
+  "opciones": [
+   {
+    "texto": "Subir el brillo de la pantalla al máximo",
+    "correcta": false,
+    "feedback": "Empeora la fatiga visual y no resuelve el reflejo."
+   },
+   {
+    "texto": "Ubicar la pantalla de lado a la ventana, poner persianas y aplicar la regla 20-20-20",
+    "correcta": true,
+    "feedback": "Correcto: control de ingeniería más pausas para prevenir fatiga visual."
+   },
+   {
+    "texto": "Usar gafas oscuras dentro de la oficina",
+    "correcta": false,
+    "feedback": "Error: baja la visibilidad y no controla la fuente del reflejo."
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "icono": "📦",
+  "escenario": "Bodega de soporte TI",
+  "clasificacion_gtc45": "Condiciones de seguridad - Locativo",
+  "peligro": "Cajas de equipos en la escalera",
+  "situacion": "Un técnico de soporte guarda cajas de equipos en la escalera y en el paso hacia la salida.",
+  "opciones": [
+   {
+    "texto": "Dejar las cajas y avisar con un letrero",
+    "correcta": false,
+    "feedback": "Control administrativo débil: persiste el riesgo de caída y de bloqueo de la evacuación."
+   },
+   {
+    "texto": "Ordenar las cajas en estantes y mantener libres los pasillos",
+    "correcta": true,
+    "feedback": "Correcto: elimina el peligro de caídas y deja libre la ruta de evacuación."
+   },
+   {
+    "texto": "Pasar con cuidado y de a poco",
+    "correcta": false,
+    "feedback": "Error: depende del descuido humano y no controla la causa."
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "icono": "🔊",
+  "escenario": "Oficina comercial",
+  "clasificacion_gtc45": "Físico - Ruido",
+  "peligro": "Ruido de llamadas cerca de los desarrolladores",
+  "situacion": "Los asesores comerciales hacen llamadas junto a los desarrolladores, que pierden concentración y sienten dolor de cabeza.",
+  "opciones": [
+   {
+    "texto": "Que los desarrolladores usen audífonos a alto volumen",
+    "correcta": false,
+    "feedback": "Error: el volumen alto puede dañar el oído y no quita la fuente."
+   },
+   {
+    "texto": "Crear una zona de llamadas con paneles acústicos",
+    "correcta": true,
+    "feedback": "Correcto: control de ingeniería que reduce el ruido y el estrés."
+   },
+   {
+    "texto": "No hacer nada, es parte del trabajo",
+    "correcta": false,
+    "feedback": "Error: la exposición continua causa fatiga y pérdida de concentración."
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "icono": "🌎",
+  "escenario": "Todo el edificio",
+  "clasificacion_gtc45": "Fenómenos naturales - Sismo",
+  "peligro": "Sismo durante la jornada",
+  "situacion": "Suena la alarma por un sismo. Estás en el segundo piso, cerca de los escritorios.",
+  "opciones": [
+   {
+    "texto": "Usar el ascensor para salir más rápido",
+    "correcta": false,
+    "feedback": "Peligroso: puede quedar atrapado; use siempre las escaleras."
+   },
+   {
+    "texto": "Protegerte, esperar a que pase y evacuar por la ruta señalada al punto de encuentro",
+    "correcta": true,
+    "feedback": "Correcto: sigue el plan de emergencia y evita lesiones por caídas de objetos."
+   },
+   {
+    "texto": "Correr a buscar tu computador",
+    "correcta": false,
+    "feedback": "Error: ponerse en riesgo por un equipo puede causar lesiones graves."
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "icono": "🖨️",
+  "escenario": "Zona administrativa",
+  "clasificacion_gtc45": "Químico - Polvos y tóner",
+  "peligro": "Tóner de impresora en un espacio cerrado",
+  "situacion": "La auxiliar administrativa cambia el tóner de la impresora en una oficina cerrada y se le riega polvo.",
+  "opciones": [
+   {
+    "texto": "Sacudir el polvo con la mano",
+    "correcta": false,
+    "feedback": "Error: levanta partículas que pueden causar irritación respiratoria."
+   },
+   {
+    "texto": "Cambiar el tóner en un área ventilada, con guantes y limpiar con paño húmedo",
+    "correcta": true,
+    "feedback": "Correcto: controla la exposición a polvo químico con ventilación y EPP."
+   },
+   {
+    "texto": "Cerrar la puerta y dejarlo para mañana",
+    "correcta": false,
+    "feedback": "Control insuficiente: el polvo sigue en el ambiente y afecta a otras personas."
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "icono": "🏍️",
+  "escenario": "Visita a clientes",
+  "clasificacion_gtc45": "Condiciones de seguridad - Tránsito",
+  "peligro": "Desplazamiento en moto con afán",
+  "situacion": "Un asesor comercial va tarde a una visita y quiere ir en moto sin casco ni chaleco.",
+  "opciones": [
+   {
+    "texto": "Ir rápido para llegar a tiempo",
+    "correcta": false,
+    "feedback": "Error: el exceso de velocidad puede causar un accidente de tránsito."
+   },
+   {
+    "texto": "Reprogramar si hace falta y usar casco certificado y chaleco reflectivo",
+    "correcta": true,
+    "feedback": "Correcto: control administrativo y EPP que previenen lesiones graves por choque."
+   },
+   {
+    "texto": "Ir con casco abierto, solo un tramo corto",
+    "correcta": false,
+    "feedback": "Control insuficiente: un tramo corto también puede causar un accidente."
+   }
+  ]
+ }
+];
+// Simulador de Decisiones SST - Nexo Digital S.A.S.
+const TIEMPO_NIVEL = 75, VIDAS_INICIALES = 3, PUNTOS_ACIERTO = 100;
+let retos = [], nivel = 0, vidas, puntos, tiempo, reloj, aciertos, historial, sonido = true, bloqueado = false;
+const $ = id => document.getElementById(id);
+retos = RETOS_SST.slice();
+
+function mostrar(id) {
+  document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+  $(id).classList.add('activa');
+}
+
+function beep(ok) {
+  if (!sonido) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = ok ? 880 : 200;
+    g.gain.value = 0.15; o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + (ok ? 0.15 : 0.35));
+  } catch (e) { /* sin audio */ }
+}
+
+function mezclar(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function actualizarHUD() {
+  $('hVidas').textContent = vidas;
+  $('hPuntos').textContent = puntos;
+  $('hTiempo').textContent = tiempo;
+  $('hNivel').textContent = nivel + 1;
+  $('barraTiempo').style.width = (tiempo / TIEMPO_NIVEL * 100) + '%';
+}
+
+function iniciarPartida() {
+  vidas = VIDAS_INICIALES; puntos = 0; nivel = 0; aciertos = 0; historial = [];
+  retos = mezclar(retos);
+  mostrar('juego');
+  cargarNivel();
+}
+
+function cargarNivel() {
+  const r = retos[nivel];
+  bloqueado = false;
+  tiempo = TIEMPO_NIVEL;
+  $('icono').textContent = r.icono;
+  $('escenario').textContent = r.escenario;
+  $('clasif').textContent = r.clasificacion_gtc45;
+  $('situacion').textContent = r.situacion;
+  const cont = $('opciones');
+  cont.innerHTML = '';
+  mezclar(r.opciones).forEach(op => {
+    const b = document.createElement('button');
+    b.textContent = op.texto;
+    b.onclick = () => responder(op);
+    cont.appendChild(b);
+  });
+  actualizarHUD();
+  clearInterval(reloj);
+  reloj = setInterval(() => {
+    tiempo = Math.max(0, tiempo - 1);
+    actualizarHUD();
+    if (tiempo === 0) { clearInterval(reloj); responder(null); }
+  }, 1000);
+}
+
+function responder(op) {
+  if (bloqueado) return;
+  bloqueado = true;
+  clearInterval(reloj);
+  const r = retos[nivel];
+  const buena = r.opciones.find(o => o.correcta);
+  const acierto = !!(op && op.correcta);
+  if (acierto) { puntos += PUNTOS_ACIERTO; aciertos++; } else { vidas = Math.max(0, vidas - 1); }
+  historial.push({ peligro: r.peligro, feedback: buena.feedback, acierto });
+  actualizarHUD();
+  beep(acierto);
+  const caja = document.querySelector('.caja');
+  caja.className = 'caja ' + (acierto ? 'ok' : 'error');
+  $('mIcono').textContent = acierto ? '✅' : (op ? '❌' : '⏰');
+  $('mTitulo').textContent = acierto ? '¡Decisión segura! +100' : (op ? 'Medida ineficaz: -1 vida' : 'Se acabó el tiempo: -1 vida');
+  $('mTexto').textContent = op ? op.feedback : 'Omitiste un riesgo crítico.';
+  $('mCorrecta').textContent = acierto ? '' : 'Mejor opción: ' + buena.texto;
+  $('mCorrecta').style.display = acierto ? 'none' : 'block';
+  const ultimo = vidas === 0 || nivel === retos.length - 1;
+  $('btnSiguiente').textContent = ultimo ? 'Ver resultado' : 'Continuar';
+  $('modal').classList.add('abierto');
+  $('btnSiguiente').focus();
+}
+
+function siguiente() {
+  $('modal').classList.remove('abierto');
+  if (vidas === 0 || nivel === retos.length - 1) return terminar();
+  nivel++;
+  cargarNivel();
+}
+
+function terminar() {
+  const pct = Math.round(aciertos / retos.length * 100);
+  const clase = pct >= 80 ? 'Líder SST' : pct >= 50 ? 'Vigía Preventivo' : 'Observador Inicial';
+  $('cTitulo').textContent = (vidas === 0 ? 'Sin vidas · ' : '¡Terminaste! · ') + clase;
+  $('cPct').textContent = pct;
+  $('cPuntos').textContent = puntos;
+  $('cResumen').innerHTML = '';
+  historial.forEach(h => {
+    const li = document.createElement('li');
+    li.className = h.acierto ? '' : 'fallo';
+    li.textContent = (h.acierto ? '✅ ' : '❌ ') + h.peligro + ' — ' + h.feedback;
+    $('cResumen').appendChild(li);
+  });
+  mostrar('cierre');
+}
+
+$('btnSiguiente').onclick = siguiente;
+$('btnOtra').onclick = iniciarPartida;
+$('btnJugar').onclick = iniciarPartida;
+$('btnSonido').onclick = () => { sonido = !sonido; $('btnSonido').textContent = sonido ? '🔊' : '🔇'; };
+
+
+window.addEventListener('error', e => { const m = document.createElement('p'); m.textContent = 'Error: ' + e.message; document.body.prepend(m); });
+</script>
+</body>
+</html>

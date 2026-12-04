@@ -1,0 +1,42 @@
+[
+{"id":1,"icono":"🔌","escenario":"Sala de desarrollo","clasificacion_gtc45":"Condiciones de seguridad - Riesgo eléctrico","peligro":"Multitoma sobrecargada y cables sueltos","situacion":"Una multitoma sobrecargada está junto a cables sueltos en el pasillo de evacuación.","opciones":[
+{"texto":"Cubrir los cables con cinta adhesiva","correcta":false,"feedback":"Control insuficiente: persiste la sobrecarga y la caída al mismo nivel."},
+{"texto":"Instalar canaleta certificada y redistribuir la carga en un circuito regulado","correcta":true,"feedback":"Correcto: control de ingeniería que previene choque eléctrico y tropiezos."},
+{"texto":"Pedir al equipo que tenga cuidado al pasar","correcta":false,"feedback":"Control administrativo débil: no elimina el riesgo de incendio ni de caída."}]},
+{"id":2,"icono":"🪑","escenario":"Puesto del desarrollador","clasificacion_gtc45":"Biomecánico - Postura prolongada","peligro":"Postura y movimiento repetitivo en el puesto","situacion":"Un desarrollador trabaja 8 horas con el portátil sobre la mesa, el cuello flexionado y las muñecas dobladas.","opciones":[
+{"texto":"Dar un monitor externo, soporte y teclado con mouse ergonómico","correcta":true,"feedback":"Correcto: control de ingeniería que previene trastornos de cuello y túnel del carpo."},
+{"texto":"Aguantar hasta el fin de semana para descansar","correcta":false,"feedback":"Error: no controla nada y puede causar una enfermedad laboral osteomuscular."},
+{"texto":"Comprar una muñequera y seguir igual","correcta":false,"feedback":"Control insuficiente: el EPP no corrige la postura ni elimina la causa."}]},
+{"id":3,"icono":"🔥","escenario":"Sala de servidores","clasificacion_gtc45":"Condiciones de seguridad - Incendio y emergencias","peligro":"Humo en la sala de servidores","situacion":"El técnico de TI ve humo saliendo de un rack. Según el protocolo BPMN, ¿qué hace primero?","opciones":[
+{"texto":"Dar la alarma y avisar al brigadista","correcta":true,"feedback":"Correcto: activa el protocolo BPMN para evitar quemaduras y evacuar a tiempo."},
+{"texto":"Echar agua al rack con un balde","correcta":false,"feedback":"Peligroso: agua sobre equipos energizados causa electrocución y propaga el fuego."},
+{"texto":"Seguir trabajando hasta guardar los archivos","correcta":false,"feedback":"Error grave: retrasar la alarma puede causar intoxicación por humo."}]},
+{"id":4,"icono":"🧠","escenario":"Área de QA","clasificacion_gtc45":"Psicosocial - Carga mental y jornada","peligro":"Sobrecarga mental en el cierre del proyecto","situacion":"Los analistas QA llevan semanas con jornadas extra para entregar un sprint, con estrés y poco descanso.","opciones":[
+{"texto":"Pedir resistencia y terminar a toda costa","correcta":false,"feedback":"Error: presión sin control puede causar estrés laboral y errores."},
+{"texto":"Redistribuir tareas, ajustar el cronograma y garantizar descansos","correcta":true,"feedback":"Correcto: control administrativo que previene estrés y fatiga mental."},
+{"texto":"Dar café y música para animar al equipo","correcta":false,"feedback":"Control insuficiente: no reduce la carga ni el riesgo psicosocial."}]},
+{"id":5,"icono":"💡","escenario":"Estudio UX/UI","clasificacion_gtc45":"Físico - Iluminación","peligro":"Reflejos y fatiga visual","situacion":"Una diseñadora UX/UI tiene reflejos de la ventana en la pantalla y dolor de ojos al finalizar el día.","opciones":[
+{"texto":"Subir el brillo de la pantalla al máximo","correcta":false,"feedback":"Empeora la fatiga visual y no resuelve el reflejo."},
+{"texto":"Ubicar la pantalla de lado a la ventana, poner persianas y aplicar la regla 20-20-20","correcta":true,"feedback":"Correcto: control de ingeniería más pausas para prevenir fatiga visual."},
+{"texto":"Usar gafas oscuras dentro de la oficina","correcta":false,"feedback":"Error: baja la visibilidad y no controla la fuente del reflejo."}]},
+{"id":6,"icono":"📦","escenario":"Bodega de soporte TI","clasificacion_gtc45":"Condiciones de seguridad - Locativo","peligro":"Cajas de equipos en la escalera","situacion":"Un técnico de soporte guarda cajas de equipos en la escalera y en el paso hacia la salida.","opciones":[
+{"texto":"Dejar las cajas y avisar con un letrero","correcta":false,"feedback":"Control administrativo débil: persiste el riesgo de caída y de bloqueo de la evacuación."},
+{"texto":"Ordenar las cajas en estantes y mantener libres los pasillos","correcta":true,"feedback":"Correcto: elimina el peligro de caídas y deja libre la ruta de evacuación."},
+{"texto":"Pasar con cuidado y de a poco","correcta":false,"feedback":"Error: depende del descuido humano y no controla la causa."}]},
+{"id":7,"icono":"🔊","escenario":"Oficina comercial","clasificacion_gtc45":"Físico - Ruido","peligro":"Ruido de llamadas cerca de los desarrolladores","situacion":"Los asesores comerciales hacen llamadas junto a los desarrolladores, que pierden concentración y sienten dolor de cabeza.","opciones":[
+{"texto":"Que los desarrolladores usen audífonos a alto volumen","correcta":false,"feedback":"Error: el volumen alto puede dañar el oído y no quita la fuente."},
+{"texto":"Crear una zona de llamadas con paneles acústicos","correcta":true,"feedback":"Correcto: control de ingeniería que reduce el ruido y el estrés."},
+{"texto":"No hacer nada, es parte del trabajo","correcta":false,"feedback":"Error: la exposición continua causa fatiga y pérdida de concentración."}]},
+{"id":8,"icono":"🌎","escenario":"Todo el edificio","clasificacion_gtc45":"Fenómenos naturales - Sismo","peligro":"Sismo durante la jornada","situacion":"Suena la alarma por un sismo. Estás en el segundo piso, cerca de los escritorios.","opciones":[
+{"texto":"Usar el ascensor para salir más rápido","correcta":false,"feedback":"Peligroso: puede quedar atrapado; use siempre las escaleras."},
+{"texto":"Protegerte, esperar a que pase y evacuar por la ruta señalada al punto de encuentro","correcta":true,"feedback":"Correcto: sigue el plan de emergencia y evita lesiones por caídas de objetos."},
+{"texto":"Correr a buscar tu computador","correcta":false,"feedback":"Error: ponerse en riesgo por un equipo puede causar lesiones graves."}]},
+{"id":9,"icono":"🖨️","escenario":"Zona administrativa","clasificacion_gtc45":"Químico - Polvos y tóner","peligro":"Tóner de impresora en un espacio cerrado","situacion":"La auxiliar administrativa cambia el tóner de la impresora en una oficina cerrada y se le riega polvo.","opciones":[
+{"texto":"Sacudir el polvo con la mano","correcta":false,"feedback":"Error: levanta partículas que pueden causar irritación respiratoria."},
+{"texto":"Cambiar el tóner en un área ventilada, con guantes y limpiar con paño húmedo","correcta":true,"feedback":"Correcto: controla la exposición a polvo químico con ventilación y EPP."},
+{"texto":"Cerrar la puerta y dejarlo para mañana","correcta":false,"feedback":"Control insuficiente: el polvo sigue en el ambiente y afecta a otras personas."}]},
+{"id":10,"icono":"🏍️","escenario":"Visita a clientes","clasificacion_gtc45":"Condiciones de seguridad - Tránsito","peligro":"Desplazamiento en moto con afán","situacion":"Un asesor comercial va tarde a una visita y quiere ir en moto sin casco ni chaleco.","opciones":[
+{"texto":"Ir rápido para llegar a tiempo","correcta":false,"feedback":"Error: el exceso de velocidad puede causar un accidente de tránsito."},
+{"texto":"Reprogramar si hace falta y usar casco certificado y chaleco reflectivo","correcta":true,"feedback":"Correcto: control administrativo y EPP que previenen lesiones graves por choque."},
+{"texto":"Ir con casco abierto, solo un tramo corto","correcta":false,"feedback":"Control insuficiente: un tramo corto también puede causar un accidente."}]}
+]

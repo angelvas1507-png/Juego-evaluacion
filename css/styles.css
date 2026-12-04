@@ -1,0 +1,39 @@
+:root{--fondo:#0f1b2d;--panel:#1b2c45;--amarillo:#ffc400;--texto:#f4f7fb;--ok:#2ecc71;--mal:#ff5d5d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:18px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:16px}
+.pantalla{display:none}.pantalla.activa{display:block}
+#inicio,#cierre{text-align:center;padding-top:24px}
+h1{font-size:1.8rem;margin:.3em 0}h2{font-size:1.2rem}
+.logo{font-size:4rem}.empresa{color:var(--amarillo);font-weight:700;margin:0 0 .8em}
+.reglas{list-style:none;text-align:left;background:var(--panel);border-radius:14px;padding:12px 18px}
+.reglas li{padding:4px 0}
+.pie{font-size:.8rem;opacity:.7;margin-top:24px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.grande{background:var(--amarillo);color:#111;font-weight:700;padding:16px 32px;min-height:56px;font-size:1.15rem;margin-top:12px}
+.hud{display:flex;gap:8px;justify-content:space-between;align-items:center;background:var(--panel);padding:10px 14px;border-radius:14px}
+.mini{background:none;font-size:1.3rem;min-width:44px;min-height:44px}
+.barra{height:8px;background:var(--panel);border-radius:8px;margin:8px 0;overflow:hidden}
+#barraTiempo{height:100%;width:100%;background:var(--amarillo);transition:width 1s linear}
+.icono{font-size:4rem;text-align:center}
+.escenario{font-weight:700;margin:0;text-align:center}
+.clasif{color:var(--amarillo);font-size:.85rem;text-align:center;margin:2px 0 10px}
+.situacion{background:var(--panel);padding:14px;border-radius:14px;border-left:6px solid var(--amarillo)}
+.opciones{display:grid;gap:10px;margin-top:12px}
+.opciones button{background:#26405f;padding:16px;text-align:left;min-height:64px;border:2px solid transparent}
+.opciones button:hover{border-color:var(--amarillo)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.abierto{display:flex}
+.caja{background:var(--panel);border-radius:18px;padding:20px;max-width:520px;width:100%;text-align:center;border:4px solid var(--ok)}
+.caja.error{border-color:var(--mal);animation:tiembla .4s}
+.caja.ok{animation:pulso .4s}
+.correcta{font-size:.95rem;background:#0f1b2d;padding:10px;border-radius:10px}
+.resultado{background:var(--panel);border-radius:14px;padding:12px}
+.grande-num{font-size:3.5rem;font-weight:800;margin:0;color:var(--amarillo)}
+.resumen{text-align:left;list-style:none;padding:0}
+.resumen li{background:var(--panel);margin:6px 0;padding:10px 12px;border-radius:10px;border-left:6px solid var(--ok)}
+.resumen li.fallo{border-left-color:var(--mal)}
+@keyframes tiembla{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulso{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
